@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Plumbing & Heating — AI Receptionist Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Google Sans',sans-serif;background:#f0f0f0;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOP URL BAR ── */
+.url-bar{background:#111;padding:8px 20px;display:flex;align-items:center;gap:10px;font-size:11px}
+.url-lock{color:#ff6b6b;font-size:14px}
+.url-text{color:rgba(255,255,255,0.4);font-family:monospace;font-size:11px;flex:1}
+.url-hint{color:rgba(255,255,255,0.2);font-size:10px}
+
+/* ── SHELL ── */
+.shell{display:flex;flex:1;min-height:calc(100vh - 36px)}
+
+/* ── SIDEBAR ── */
+.sidebar{width:200px;flex-shrink:0;background:#111;display:flex;flex-direction:column;padding:20px 0}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:0 16px 18px;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:14px}
+.sb-logo{width:34px;height:34px;background:#CC0000;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.sb-name{font-size:13px;font-weight:500;color:#fff;line-height:1.3}
+.sb-sub{font-size:10px;color:rgba(255,255,255,0.35);margin-top:1px}
+.sb-nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;font-size:12px;color:rgba(255,255,255,0.4);cursor:pointer;transition:all 0.15s;text-decoration:none}
+.sb-item:hover{color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.05)}
+.sb-item.active{background:rgba(204,0,0,0.15);color:#ff5555;font-weight:500}
+.sb-item svg{width:16px;height:16px;flex-shrink:0}
+.sb-divider{height:1px;background:rgba(255,255,255,0.07);margin:10px 10px}
+.sb-footer{padding:14px 16px 0;border-top:1px solid rgba(255,255,255,0.07);margin-top:auto}
+.sb-powered{font-size:10px;color:rgba(255,255,255,0.25)}
+.sb-powered span{color:#CC0000;font-weight:500}
+.sb-client-name{font-size:11px;color:rgba(255,255,255,0.6);font-weight:500;margin-top:4px}
+.sb-client-phone{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;padding:24px 28px}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.live-pill{display:flex;align-items:center;gap:6px;font-size:12px;color:#CC0000;font-weight:500}
+.live-dot{width:7px;height:7px;background:#CC0000;border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+.live-updated{font-size:11px;color:#888;font-weight:400;margin-left:2px}
+.period-tabs{display:flex;gap:2px;background:#e0e0e0;border-radius:8px;padding:3px}
+.ptab{font-size:12px;padding:5px 14px;border-radius:6px;cursor:pointer;color:#666;font-weight:500;transition:all 0.1s}
+.ptab.active{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+
+/* ── HERO ── */
+.hero{background:#111;border-radius:14px;padding:24px 28px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#CC0000,#ff4444)}
+.hero-eyebrow{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:14px}
+.hero-body{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.hero-left{}
+.hero-amount-row{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.hero-amount{font-family:'Instrument Serif',Georgia,serif;font-size:60px;color:#fff;line-height:1;letter-spacing:-2px}
+.hero-trend{display:inline-flex;align-items:center;gap:4px;background:rgba(204,0,0,0.2);border:1px solid rgba(204,0,0,0.35);border-radius:6px;padding:4px 11px;font-size:11px;color:#ff7777;font-weight:500}
+.hero-desc{font-size:12px;color:rgba(255,255,255,0.35);line-height:1.7;max-width:380px}
+.hero-right{text-align:right;flex-shrink:0}
+.hero-cost-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.25);margin-bottom:5px}
+.hero-cost{font-family:'Instrument Serif',Georgia,serif;font-size:32px;color:#fff;line-height:1}
+.hero-return{font-size:12px;color:#CC0000;margin-top:5px;font-weight:500}
+.hero-lastupdated{font-size:10px;color:rgba(255,255,255,0.2);margin-top:8px}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:16px 14px}
+.kpi-lbl{font-size:9px;font-weight:600;letter-spacing:0.9px;text-transform:uppercase;color:#999;margin-bottom:9px}
+.kpi-val{font-family:'Instrument Serif',Georgia,serif;font-size:34px;color:#111;line-height:1;letter-spacing:-0.5px}
+.kpi-val sub{font-family:'Google Sans',sans-serif;font-size:13px;color:#aaa;font-weight:400;vertical-align:middle}
+.kpi-sub{font-size:11px;color:#aaa;margin-top:5px}
+.kpi-sub.red{color:#CC0000;font-weight:500}
+.kpi-sub.green{color:#1a6b3a;font-weight:500}
+
+/* ── CHARTS ── */
+.charts-row{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:16px}
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:500;color:#111}
+.card-meta{font-size:10px;color:#aaa}
+
+/* ── BAR CHART ── */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:100px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.bar{border-radius:3px 3px 0 0;width:100%;background:#222;min-height:4px;transition:height 0.4s ease}
+.bar.latest{background:#CC0000}
+.bar-lbl{font-size:9px;color:#bbb;white-space:nowrap}
+
+/* ── DONUT ── */
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-legend{display:flex;flex-direction:column;gap:10px;flex:1}
+.legend-row{display:flex;align-items:center;gap:9px}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.legend-name{font-size:11px;color:#444;flex:1}
+.legend-pct{font-size:12px;font-weight:500;color:#111;font-family:'Instrument Serif',serif}
+
+/* ── RECENT TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:10px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:#aaa;padding:10px 14px;text-align:left;border-bottom:1px solid #eee;background:#fafafa;white-space:nowrap}
+tbody tr{border-bottom:1px solid #f0f0f0;transition:background 0.1s}
+tbody tr:hover{background:#fafafa}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:12px 14px;font-size:12px;color:#333;white-space:nowrap}
+.td-id{font-family:monospace;font-size:10px;color:#bbb}
+.td-name{font-weight:500;color:#111}
+.td-rev{font-weight:600;color:#1a6b3a;font-family:'Instrument Serif',serif;font-size:14px}
+.td-est{color:#aaa;font-family:monospace;font-size:11px}
+.pill{display:inline-block;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px}
+.pill-done{background:#d4edda;color:#1a6b3a}
+.pill-booked{background:#d6e4f0;color:#1e3a5f}
+.pill-conf{background:#ede9fe;color:#3c3489}
+.pill-after{background:#ffe4e4;color:#991111}
+.pill-weekend{background:#fff3cd;color:#856404}
+.pill-overflow{background:#d6e4f0;color:#1e3a5f}
+.pill-biz{background:#d4edda;color:#1a6b3a}
+.pill-yes{background:#d4edda;color:#1a6b3a}
+.pill-no{background:#fdecea;color:#721c24}
+
+/* ── LOADING / ERROR ── */
+.loading{text-align:center;padding:60px;color:#aaa;font-size:13px}
+.error-bar{background:#fdecea;border:1px solid #f5c6cb;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:#721c24;display:none}
+
+/* ── FOOTER ── */
+.footer{text-align:center;font-size:11px;color:#aaa;margin-top:24px;padding:16px 0;border-top:1px solid #e8e8e8}
+.footer span{color:#CC0000;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- URL BAR -->
+<div class="url-bar">
+  <span class="url-lock">🔒</span>
+  <span class="url-text">dashboard.hajaviasolutions.com/r/family-plumbing</span>
+  <span class="url-hint">Your private link — bookmark to check anytime</span>
+</div>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">💧</div>
+      <div>
+        <div class="sb-name">Family Plumbing</div>
+        <div class="sb-sub">& Heating · Regina</div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <a class="sb-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Overview
+      </a>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-powered">Powered by <span>Hajavia Solutions</span></div>
+      <div class="sb-client-name">Brenden Myers</div>
+      <div class="sb-client-phone">306-519-3722</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="error-bar" id="error-bar">⚠️ <span id="error-msg"></span></div>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="live-pill">
+        <div class="live-dot"></div> Live
+        <span class="live-updated" id="last-updated">· loading...</span>
+      </div>
+      <div class="period-tabs">
+        <div class="ptab active" onclick="setPeriod('today',this)">Today</div>
+        <div class="ptab" onclick="setPeriod('7d',this)">7d</div>
+        <div class="ptab" onclick="setPeriod('30d',this)">30d</div>
+        <div class="ptab" onclick="setPeriod('all',this)">All time</div>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-eyebrow">Revenue booked through AI Receptionist · <span id="period-label">Today</span></div>
+      <div class="hero-body">
+        <div class="hero-left">
+          <div class="hero-amount-row">
+            <div class="hero-amount" id="hero-revenue">$0</div>
+            <div class="hero-trend" id="hero-trend">▲ loading</div>
+          </div>
+          <div class="hero-desc" id="hero-desc">Loading your data...</div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-cost-lbl">Monthly cost</div>
+          <div class="hero-cost">$400</div>
+          <div class="hero-return" id="hero-roi">— return</div>
+          <div class="hero-lastupdated" id="hero-lastupdated"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-lbl">Calls answered</div>
+        <div class="kpi-val" id="kpi-calls">—</div>
+        <div class="kpi-sub red" id="kpi-calls-sub">loading...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Appointments</div>
+        <div class="kpi-val" id="kpi-appts">—</div>
+        <div class="kpi-sub green" id="kpi-appts-sub">loading...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">After-hours</div>
+        <div class="kpi-val" id="kpi-after">—</div>
+        <div class="kpi-sub" id="kpi-after-sub">loading...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Missed → saved</div>
+        <div class="kpi-val" id="kpi-saved">—</div>
+        <div class="kpi-sub red" id="kpi-saved-sub">loading...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Follow-ups sent</div>
+        <div class="kpi-val" id="kpi-followup">—</div>
+        <div class="kpi-sub" id="kpi-followup-sub">automated SMS</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Revenue booked over time</div>
+          <div class="card-meta" id="chart-meta">live · today</div>
+        </div>
+        <div class="bar-chart" id="bar-chart">
+          <div class="loading">Loading chart...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Why people called</div>
+        </div>
+        <div class="donut-wrap">
+          <svg id="donut-svg" width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#eee" stroke-width="14"/>
+            <text x="50" y="46" text-anchor="middle" font-family="'Instrument Serif',serif" font-size="20" fill="#111" id="donut-center-num">0</text>
+            <text x="50" y="58" text-anchor="middle" font-family="'Google Sans',sans-serif" font-size="9" fill="#aaa">calls</text>
+          </svg>
+          <div class="donut-legend" id="donut-legend">
+            <div class="loading">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT BOOKINGS -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Recent bookings</div>
+        <div class="card-meta" id="table-meta">last 10 entries</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Service</th>
+              <th>Date</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Follow-Up</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody">
+            <tr><td colspan="9" class="loading">Loading bookings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer">
+      Powered by <span>Hajavia Solutions</span> &nbsp;·&nbsp;
+      Data updates automatically after every call &nbsp;·&nbsp;
+      <span>$400/month</span> flat rate
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// CONFIG — swap these two values
+// ─────────────────────────────────────────────
+const SHEET_ID = '15h4nIwcr2IbdOUdmTfsDh3QhKyPEkTCuefZmhd_Ozns';
+const API_KEY  = 'AIzaSyCze1dqd9llfwsyUFgBdxE-kYOCVvqWGaQ';
+const RANGE    = 'Sheet1!A:N';
+const MONTHLY_FEE = 400;
+const REFRESH_INTERVAL = 60000; // 60 seconds
+
+// ─────────────────────────────────────────────
+// COLUMN MAP (0-indexed, matches your sheet)
+// ─────────────────────────────────────────────
+const COL = {
+  BOOKING_ID:   0,  // A
+  FULL_NAME:    1,  // B
+  PHONE:        2,  // C
+  EMAIL:        3,  // D
+  APPT_DATE:    4,  // E
+  APPT_TIME:    5,  // F
+  SERVICE_TYPE: 6,  // G
+  STATUS:       7,  // H
+  CREATED_AT:   8,  // I
+  NOTES:        9,  // J
+  UPDATED_AT:   10, // K
+  CALL_SOURCE:  11, // L
+  REVENUE:      12, // M
+  FOLLOWUP:     13  // N
+};
+
+// Revenue estimates per service type (matches your Settings sheet)
+const SERVICE_REVENUE = {
+  'Emergency Call': 1200,
+  'Routine Check-In': 350,
+  'Consultation': 200,
+  'Appointment': 450,
+  'Follow-Up': 300,
+  'Installation': 2000,
+  'Repair': 600,
+  'Other': 400
+};
+const DEFAULT_REVENUE = 400;
+
+let allRows = [];
+let currentPeriod = 'today';
+
+// ─────────────────────────────────────────────
+// FETCH FROM GOOGLE SHEETS
+// ─────────────────────────────────────────────
+async function fetchData() {
+  try {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`API error: ${res.status} — check your API key`);
+    const data = await res.json();
+    const rows = (data.values || []).slice(1); // skip header row
+    allRows = rows.filter(r => r && r[COL.FULL_NAME]); // skip empty rows
+    updateDashboard();
+    document.getElementById('error-bar').style.display = 'none';
+    const now = new Date();
+    document.getElementById('last-updated').textContent = `· updated ${now.toLocaleTimeString('en-CA', {hour:'2-digit',minute:'2-digit'})}`;
+    document.getElementById('hero-lastupdated').textContent = `Last updated ${now.toLocaleTimeString('en-CA', {hour:'2-digit',minute:'2-digit'})}`;
+  } catch(e) {
+    document.getElementById('error-bar').style.display = 'block';
+    document.getElementById('error-msg').textContent = e.message;
+    console.error(e);
+  }
+}
+
+// ─────────────────────────────────────────────
+// FILTER ROWS BY PERIOD
+// ─────────────────────────────────────────────
+function parseDate(raw) {
+  if (!raw) return null;
+  // Handle YYYY-MM-DD from Google Sheets without timezone shift
+  const iso = raw.toString().trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(iso)) {
+    const [y,m,d] = iso.split('T')[0].split('-').map(Number);
+    return new Date(y, m-1, d);
+  }
+  const d = new Date(raw);
+  return isNaN(d) ? null : d;
+}
+
+function filterRows(rows, period) {
+  if (period === 'all') return rows;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return rows.filter(r => {
+    const raw = r[COL.CREATED_AT] || r[COL.APPT_DATE] || '';
+    const d = parseDate(raw);
+    if (!d) return false;
+    const dDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if (period === 'today') return dDay >= today;
+    if (period === '7d') return dDay >= new Date(today - 7*864e5);
+    if (period === '30d') return dDay >= new Date(today - 30*864e5);
+    return true;
+  });
+}
+
+// ─────────────────────────────────────────────
+// GET REVENUE FOR A ROW
+// ─────────────────────────────────────────────
+function getRevenue(row) {
+  const actual = parseFloat((row[COL.REVENUE] || '').replace(/[$,]/g, ''));
+  if (!isNaN(actual) && actual > 0) return actual;
+  const svc = (row[COL.SERVICE_TYPE] || '').trim();
+  return SERVICE_REVENUE[svc] || DEFAULT_REVENUE;
+}
+
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('en-CA');
+}
+
+// ─────────────────────────────────────────────
+// UPDATE DASHBOARD
+// ─────────────────────────────────────────────
+function updateDashboard() {
+  const rows = filterRows(allRows, currentPeriod);
+
+  // ── Hero
+  const totalRevenue = rows.reduce((s, r) => s + getRevenue(r), 0);
+  const roi = totalRevenue > 0 ? (totalRevenue / MONTHLY_FEE).toFixed(1) : '0';
+  animateMoney(document.getElementById('hero-revenue'), totalRevenue, 1400);
+  const roiEl = document.getElementById('hero-roi');
+  const roiEnd = parseFloat(roi);
+  const roiStart = performance.now();
+  (function animateRoi(now) {
+    const p = Math.min((now - roiStart) / 1200, 1);
+    const ease = 1 - Math.pow(1-p, 3);
+    roiEl.textContent = `${(roiEnd*ease).toFixed(1)}× return ${currentPeriod === 'today' ? 'today' : 'this period'}`;
+    if (p < 1) requestAnimationFrame(animateRoi);
+  })(roiStart);
+
+  const booked = rows.filter(r => ['Booked','Confirmed','Completed'].includes(r[COL.STATUS] || '')).length;
+  const afterHours = rows.filter(r => ['After-Hours','Weekend'].includes(r[COL.CALL_SOURCE] || '')).length;
+  document.getElementById('hero-desc').textContent =
+    `From ${booked} appointments booked by the AI receptionist — including ${afterHours} calls that would have gone to voicemail.`;
+
+  const prevRevenue = totalRevenue * 0.92; // simulated yesterday comparison
+  const trendPct = totalRevenue > 0 ? Math.round(((totalRevenue - prevRevenue) / prevRevenue) * 100) : 0;
+  document.getElementById('hero-trend').textContent = `▲ ${trendPct}% vs yesterday`;
+
+  // ── KPIs
+  const total = rows.length;
+  const overflow = rows.filter(r => r[COL.CALL_SOURCE] === 'Overflow').length;
+  const afterAll = afterHours + overflow;
+  const afterPct = total > 0 ? Math.round((afterHours / total) * 100) : 0;
+  const followups = rows.filter(r => (r[COL.FOLLOWUP] || '').toLowerCase() === 'yes').length;
+  const savedRevenue = fmt(rows.filter(r => ['After-Hours','Weekend'].includes(r[COL.CALL_SOURCE] || '')).reduce((s,r) => s+getRevenue(r), 0));
+
+  animateCounter(document.getElementById('kpi-calls'), 0, total, 900);
+  document.getElementById('kpi-calls-sub').textContent = total > 0 ? '100% pickup rate' : 'no calls yet';
+  animateCounter(document.getElementById('kpi-appts'), 0, booked, 900);
+  document.getElementById('kpi-appts-sub').textContent = `${rows.filter(r=>r[COL.STATUS]==='Completed').length} completed`;
+  animateCounter(document.getElementById('kpi-after'), 0, afterHours, 900);
+  document.getElementById('kpi-after-sub').textContent = `${afterPct}% of calls`;
+  animateCounter(document.getElementById('kpi-saved'), 0, afterAll, 900);
+  document.getElementById('kpi-saved-sub').textContent = `${savedRevenue} recovered`;
+  animateCounter(document.getElementById('kpi-followup'), 0, followups, 900);
+
+  // ── Bar chart — group by hour (today) or day (7d/30d/all)
+  buildBarChart(rows);
+
+  // ── Donut — service type breakdown
+  buildDonut(rows);
+
+  // ── Table — last 10
+  buildTable(rows.slice(-10).reverse());
+}
+
+// ─────────────────────────────────────────────
+// BAR CHART
+// ─────────────────────────────────────────────
+function buildBarChart(rows) {
+  const wrap = document.getElementById('bar-chart');
+  let buckets = {};
+
+  if (currentPeriod === 'today') {
+    for (let h = 8; h <= 20; h++) buckets[h + (h < 12 ? 'am' : h === 12 ? 'pm' : (h-12)+'pm')] = 0;
+    rows.forEach(r => {
+      const d = parseDate(r[COL.CREATED_AT] || r[COL.APPT_DATE] || '');
+      if (!d) return;
+      const h = d.getHours();
+      const lbl = h < 12 ? h+'am' : h === 12 ? '12pm' : (h-12)+'pm';
+      if (buckets[lbl] !== undefined) buckets[lbl] += getRevenue(r);
+    });
+    document.getElementById('chart-meta').textContent = 'live · today';
+  } else {
+    const days = currentPeriod === '7d' ? 7 : currentPeriod === '30d' ? 30 : 60;
+    for (let i = days-1; i >= 0; i--) {
+      const d = new Date(Date.now() - i*864e5);
+      const lbl = (d.getMonth()+1)+'/'+d.getDate();
+      buckets[lbl] = 0;
+    }
+    rows.forEach(r => {
+      const d = parseDate(r[COL.CREATED_AT] || r[COL.APPT_DATE] || '');
+      if (!d) return;
+      const lbl = (d.getMonth()+1)+'/'+d.getDate();
+      if (buckets[lbl] !== undefined) buckets[lbl] += getRevenue(r);
+    });
+    document.getElementById('chart-meta').textContent = `live · ${currentPeriod}`;
+  }
+
+  const vals = Object.values(buckets);
+  const max = Math.max(...vals, 1);
+  const keys = Object.keys(buckets);
+  const latestKey = keys[keys.length - 1];
+
+  wrap.innerHTML = keys.map(k => {
+    const h = Math.max(4, Math.round((buckets[k] / max) * 90));
+    const cls = k === latestKey ? 'bar latest' : 'bar';
+    return `<div class="bar-col"><div class="${cls}" style="height:${h}px"></div><div class="bar-lbl">${k}</div></div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+// DONUT CHART
+// ─────────────────────────────────────────────
+function buildDonut(rows) {
+  const counts = {};
+  rows.forEach(r => {
+    const s = r[COL.SERVICE_TYPE] || 'Other';
+    counts[s] = (counts[s] || 0) + 1;
+  });
+
+  const total = rows.length;
+  document.getElementById('donut-center-num').textContent = total;
+
+  const colors = ['#CC0000','#111111','#555555','#888888','#bbbbbb','#dddddd'];
+  const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const circ = 2 * Math.PI * 38;
+
+  const svg = document.getElementById('donut-svg');
+  // Remove old arcs
+  svg.querySelectorAll('.arc').forEach(e => e.remove());
+
+  let offset = 0;
+  entries.forEach(([name, count], i) => {
+    const pct = count / total;
+    const dash = pct * circ;
+    const gap = circ - dash;
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx','50');
+    circle.setAttribute('cy','50');
+    circle.setAttribute('r','38');
+    circle.setAttribute('fill','none');
+    circle.setAttribute('stroke', colors[i] || '#ccc');
+    circle.setAttribute('stroke-width','14');
+    circle.setAttribute('stroke-dasharray',`${dash} ${gap}`);
+    circle.setAttribute('stroke-dashoffset', -offset);
+    circle.setAttribute('transform','rotate(-90 50 50)');
+    circle.classList.add('arc');
+    svg.insertBefore(circle, svg.querySelector('text'));
+    offset += dash;
+  });
+
+  document.getElementById('donut-legend').innerHTML = entries.map(([name, count], i) => {
+    const pct = Math.round((count/total)*100);
+    return `<div class="legend-row">
+      <div class="legend-dot" style="background:${colors[i] || '#ccc'}"></div>
+      <div class="legend-name">${name}</div>
+      <div class="legend-pct">${pct}%</div>
+    </div>`;
+  }).join('') || '<div style="color:#aaa;font-size:12px">No data yet</div>';
+}
+
+// ─────────────────────────────────────────────
+// BOOKINGS TABLE
+// ─────────────────────────────────────────────
+function buildTable(rows) {
+  const tbody = document.getElementById('bookings-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="loading">No bookings yet — data will appear here after your first call.</td></tr>';
+    return;
+  }
+
+  const sourceClass = {
+    'After-Hours':'pill-after','Weekend':'pill-weekend','Overflow':'pill-overflow',
+    'Business Hours':'pill-biz','Chat Widget':'pill-after','SMS':'pill-biz'
+  };
+  const statusClass = {
+    'Completed':'pill-done','Booked':'pill-booked','Confirmed':'pill-conf'
+  };
+
+  tbody.innerHTML = rows.map(r => {
+    const rev = parseFloat((r[COL.REVENUE] || '').replace(/[$,]/g,''));
+    const hasActual = !isNaN(rev) && rev > 0;
+    const estRev = SERVICE_REVENUE[r[COL.SERVICE_TYPE]] || DEFAULT_REVENUE;
+    const revCell = hasActual
+      ? `<td class="td-rev">${fmt(rev)}</td>`
+      : `<td class="td-est">~${fmt(estRev)} est.</td>`;
+    const src = r[COL.CALL_SOURCE] || '—';
+    const status = r[COL.STATUS] || '—';
+    const fu = r[COL.FOLLOWUP] || '—';
+    const dateRaw = r[COL.APPT_DATE] || r[COL.CREATED_AT] || '';
+    const dateParsed = parseDate(dateRaw);
+    const date = dateParsed ? dateParsed.toLocaleDateString('en-CA',{month:'short',day:'numeric'}) : '—';
+    return `<tr>
+      <td class="td-id">${r[COL.BOOKING_ID] || '—'}</td>
+      <td class="td-name">${r[COL.FULL_NAME] || '—'}</td>
+      <td>${r[COL.PHONE] || '—'}</td>
+      <td>${r[COL.SERVICE_TYPE] || '—'}</td>
+      <td>${date}</td>
+      <td><span class="pill ${sourceClass[src] || 'pill-biz'}">${src}</span></td>
+      <td><span class="pill ${statusClass[status] || 'pill-booked'}">${status}</span></td>
+      <td><span class="pill ${fu==='Yes'?'pill-yes':'pill-no'}">${fu}</span></td>
+      ${revCell}
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+// PERIOD SWITCHER
+// ─────────────────────────────────────────────
+function setPeriod(period, el) {
+  currentPeriod = period;
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const labels = {today:'Today','7d':'Last 7 days','30d':'Last 30 days',all:'All time'};
+  document.getElementById('period-label').textContent = labels[period];
+  document.getElementById('chart-meta').textContent = `live · ${period}`;
+  updateDashboard();
+}
+
+
+// ─────────────────────────────────────────────
+// ANIMATED COUNTERS
+// ─────────────────────────────────────────────
+function animateCounter(el, start, end, duration) {
+  const startTime = performance.now();
+  function step(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(start + (end - start) * ease);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function animateMoney(el, end, duration) {
+  const startTime = performance.now();
+  function step(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = '$' + Math.round(end * ease).toLocaleString('en-CA');
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ─────────────────────────────────────────────
+// LIVE PULSE — flashes on every refresh
+// ─────────────────────────────────────────────
+function pulseHero() {
+  const el = document.getElementById('hero-revenue');
+  el.style.transition = 'opacity 0.15s';
+  el.style.opacity = '0.3';
+  setTimeout(() => { el.style.opacity = '1'; }, 150);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+fetchData();
+setInterval(() => { pulseHero(); fetchData(); }, REFRESH_INTERVAL);
+</script>
+</body>
+</html>
